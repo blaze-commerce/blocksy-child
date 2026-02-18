@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BLOCKSY_CHILD_VERSION', '1.0.0' );
+define( 'BLOCKSY_CHILD_VERSION', '1.0.1' );
 
 /**
  * Enqueue child theme stylesheet.
