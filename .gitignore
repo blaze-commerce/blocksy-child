@@ -13,3 +13,8 @@ Thumbs.db
 
 # Node (if build tools added later)
 node_modules/
+
+# Local config (credentials — NEVER commit)
+project-config.json
+.env
+.env.*
