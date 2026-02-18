@@ -1,0 +1,33 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    name: Deploy to Kinsta Staging
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH/rsync
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          switches: -avz --delete --exclude='.git/' --exclude='.github/' --exclude='README.md' --exclude='.gitignore'
+          path: ./
+          remote_path: ${{ vars.STAGING_THEME_PATH }}
+          remote_host: ${{ secrets.STAGING_SSH_HOST }}
+          remote_port: ${{ secrets.STAGING_SSH_PORT }}
+          remote_user: ${{ secrets.STAGING_SSH_USER }}
+          remote_key: ${{ secrets.STAGING_SSH_KEY }}
+
+      - name: Post-deploy summary
+        run: |
+          echo "## Deployed to Staging" >> $GITHUB_STEP_SUMMARY
+          echo "- Branch: \`develop\`" >> $GITHUB_STEP_SUMMARY
+          echo "- Commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- Time: $(date -u +'%Y-%m-%d %H:%M UTC')" >> $GITHUB_STEP_SUMMARY
