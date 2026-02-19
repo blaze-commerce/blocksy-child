@@ -1,9 +1,0 @@
-{
-  "name": "Blocksy Handover Generator",
-  "id": "blaze-commerce-blocksy-handover",
-  "api": "1.0.0",
-  "main": "code.js",
-  "capabilities": [],
-  "enableProposedApi": false,
-  "editorType": ["figma"]
-}
