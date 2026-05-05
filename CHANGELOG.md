@@ -2,6 +2,13 @@
 
 All notable changes to the Blocksy child theme. Newest entries first.
 
+## [86exf034k] - 2026-05-05
+### Fixed
+- `assets/css/components/woo-single.css` (PDP #1 + B4): Replace `aspect-ratio:1/1` with
+  `align-self:stretch` + `height:auto` so the wishlist button height tracks the rendered
+  ATC flex-row height at all breakpoints instead of locking to `--theme-button-min-height`
+  token. Adds `box-sizing:border-box`. Applies to standard product and bundle product selectors.
+
 ## [86exe005n] - 2026-05-05
 ### Fixed
 - **Search dropdown — mobile background scroll lock** (CU-86exe005n).
