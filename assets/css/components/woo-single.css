@@ -92,8 +92,8 @@
 /* Active (wishlisted) — filled with global button color (standard + bundle) */
 .ct-product-add-to-cart .ct-cart-actions .ct-wishlist-button-single[data-button-state="active"],
 .bundle_button .ct-wishlist-button-single[data-button-state="active"] {
-	background: var(--theme-button-background-initial-color, #D9EAF0) !important;
-	border-color: var(--theme-button-background-initial-color, #D9EAF0) !important;
+	background: var(--theme-button-background-initial-color, transparent) !important;
+	border-color: var(--theme-button-background-initial-color, transparent) !important;
 }
 
 .ct-product-add-to-cart .ct-cart-actions .ct-wishlist-button-single[data-button-state="active"] svg,
@@ -106,8 +106,8 @@
    When user clicks wishlist before selecting variants, the button gets both
    data-button-state="active" AND class="disabled". Must override both. */
 .ct-wishlist-button-single[data-button-state="active"] {
-	background: var(--theme-button-background-initial-color, #D9EAF0) !important;
-	border-color: var(--theme-button-background-initial-color, #D9EAF0) !important;
+	background: var(--theme-button-background-initial-color, transparent) !important;
+	border-color: var(--theme-button-background-initial-color, transparent) !important;
 	opacity: 1 !important;
 }
 
@@ -129,7 +129,7 @@
    ========================================================================== */
 .bc-stock-status {
 	font-family: var(--theme-body-font-family, inherit);
-	font-size: 14px;
+	font-size: 14px !important;
 	font-weight: 200;
 	line-height: var(--theme-body-line-height, 1.5);
 	margin: 4px 0 0 0;
@@ -154,7 +154,7 @@
 .entry-summary .woocommerce-price-suffix {
 	font-weight: 200;
 	color: var(--theme-palette-color-4, #888888);
-	font-size: 14px;
+	font-size: 14px !important;
 }
 
 /* ==========================================================================
@@ -180,7 +180,7 @@
 	justify-content: center;
 	text-decoration: none;
 	color: var(--theme-palette-color-3, #746A5F);
-	font-size: 14px;
+	font-size: 14px !important;
 	font-weight: 200;
 	transition: color 0.2s;
 }
@@ -214,7 +214,7 @@
 }
 
 .bundle_price .price del {
-	font-size: 14px;
+	font-size: 14px !important;
 }
 
 /* ==========================================================================
@@ -267,7 +267,7 @@
 .woocommerce-variation-description,
 .woocommerce-variation-description p {
 	font-family: var(--theme-body-font-family, inherit);
-	font-size: 14px;
+	font-size: 14px !important;
 	font-weight: 200;
 	line-height: var(--theme-body-line-height, 1.5);
 	color: var(--theme-palette-color-2, #393939);
@@ -287,7 +287,7 @@
 }
 
 .wc-pao-addon-container .wc-pao-addon-description {
-	font-size: 14px;
+	font-size: 14px !important;
 	line-height: var(--theme-body-line-height, 1.5);
 	opacity: 0.75;
 	margin-bottom: 8px;
@@ -352,7 +352,7 @@ h4.bundled_product_attributes_title {
 
 /* Bundled item variation price -- smaller */
 .bundled_product_summary .woocommerce-variation-price .price {
-	font-size: 14px;
+	font-size: 14px !important;
 	font-weight: 200;
 }
 
@@ -477,3 +477,35 @@ h4.bundled_product_attributes_title {
 .ct-floating-bar-actions .product_type_variable svg {
 	display: none;
 }
+
+/* ==========================================================================
+   Variation Swatches — Button Type Font Size (14px floor)
+   WHY: blocksy-companion-pro's variation-swatches.min.css sets button-type
+   swatch font-size as calc(var(--swatch-size)/2.5) = 12px at the default
+   30px swatch size. This override enforces the 14px minimum floor.
+   @date 2026-05-05
+   ========================================================================== */
+
+[data-swatches-type=button] .ct-swatch {
+	font-size: 14px !important;
+}
+
+/* ========================================================================
+   GDPR consent label + waitlist users — blocksy main.min.css sets 13px
+   Override: enforce 14px minimum floor.
+   @date 2026-05-05
+   ======================================================================== */
+
+:is(.gdpr-confirm-policy, .comment-form-cookies-consent) label {
+	font-size: 14px !important;
+}
+
+.ct-product-waitlist .ct-waitlist-users {
+	font-size: 14px !important;
+}
+
+/* ========================================================================
+   Blog entry-meta + Gutenberg has-small-font-size — moved to base.css
+   2026-05-08 (audit P0 fix). Defined identically in two files; base.css
+   loads on every page so the duplication here was dead code.
+   ======================================================================== */

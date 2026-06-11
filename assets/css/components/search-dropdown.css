@@ -9,9 +9,36 @@
  * section-based wrappers (.dgwt-wcas-section-categories, .dgwt-wcas-section-blog,
  * .dgwt-wcas-section-pages, .dgwt-wcas-section-products) with a search-popup-header.
  *
+ * ============================================================================
+ * !important USAGE — INTENTIONAL (audit P1 F3 reclassified 2026-05-08)
+ * ============================================================================
+ * This file uses ~60 `!important` declarations.  An automated audit flagged
+ * the count as a "specificity war" code smell.  On verification, the count
+ * is appropriate for the file s job: overriding a third-party plugin
+ * (FiboSearch / DGWT AJAX Search) whose bundled CSS we cannot edit.
+ *
+ * Categories of !important here, all warranted:
+ *   1. Container geometry overrides — width/left/right/max-height force the
+ *      dropdown to span the page grid instead of FiboSearch s narrow default.
+ *   2. Product-card sizing — height:180px, max-width:none etc. fight
+ *      FiboSearch s small-thumbnail defaults to give us a 4-column grid.
+ *   3. Mobile @media overrides — must !important to beat the desktop
+ *      !important rules above (cascade-only bump from same-specificity
+ *      selector won t win against an !important earlier in the file).
+ *   4. View-all button — fights FiboSearch s own button paint.
+ *
+ * Removing !important here without raising selector specificity (e.g. with
+ * a parent class like `body.search-active`) would silently regress on the
+ * next FiboSearch update.  Don t touch unless you ve verified the specific
+ * rule isn t fighting anything — most are.
+ *
+ * If FiboSearch ever exposes CSS custom properties for these knobs (it
+ * doesn t today), consider migrating to var-based overrides.
+ *
  * @package Blocksy_Child
  * @since   1.0.0
  * @date    2026-04-15
+ * @updated 2026-05-08 — added !important rationale (audit P1 F3 reclass).
  */
 
 /* ==========================================================================
@@ -34,7 +61,12 @@ body .dgwt-wcas-suggestions-wrapp {
     right: 0 !important;
     padding: 0 16px 16px !important;
     border-radius: 12px !important;
-    max-height: 80vh;
+    /* Audit P0 fix 2026-05-08: removed duplicate `max-height: 80vh` on
+       this rule — the !important on line above always won, making the
+       second declaration dead code (browsers process top-to-bottom, but
+       within a single rule the same property collapses to the last
+       NON-!important value if the !important value precedes it… in
+       practice the !important wins so the second was always dead). */
 }
 
 .dgwt-wcas-suggestions-wrapp.has-search-header {
@@ -145,7 +177,7 @@ body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-section-products {
    ========================================================================== */
 
 body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-section-title {
-    font-family: 'Museo Sans', var(--theme-body-font-family, sans-serif);
+    font-family: var(--theme-font-family, Montserrat), var(--theme-body-font-family, sans-serif);
     font-weight: 400;
     font-size: 18px;
     color: var(--theme-palette-color-4, #888);
@@ -182,14 +214,14 @@ body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-section-pages .dgwt-wcas-suggestion
 
 
 body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-section-categories .dgwt-wcas-suggestion .dgwt-wcas-st {
-    font-family: 'Museo Sans', var(--theme-body-font-family, sans-serif);
+    font-family: var(--theme-font-family, Montserrat), var(--theme-body-font-family, sans-serif);
     font-weight: 500;
     font-size: 16px;
     color: var(--theme-palette-color-2, #393939);
 }
 
 body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-section-blog .dgwt-wcas-suggestion .dgwt-wcas-st {
-    font-family: 'Museo Sans', var(--theme-body-font-family, sans-serif);
+    font-family: var(--theme-font-family, Montserrat), var(--theme-body-font-family, sans-serif);
     font-weight: 500;
     font-size: 16px;
     color: var(--theme-palette-color-2, #393939);
@@ -274,11 +306,11 @@ body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-suggestion-product .dgwt-wcas-sd {
    ========================================================================== */
 
 body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-suggestion-product .dgwt-wcas-st {
-    /* @date 2026-04-28 — switched to Quicksand 400 to match live + Figma 684:85958.
-       Live's /fonts/Museo-Sans-500.otf is 404 and paints Quicksand via Next.js
-       __font_77bc62 fallback; staging body customizer also loads Quicksand 400.
-       Prior Museo Sans 700 was the only override forcing inconsistent weight. */
-    font-family: 'Quicksand', var(--theme-body-font-family), sans-serif;
+    /* @date 2026-04-28 — switched to var(--theme-font-family, Montserrat) 400 to match live + Figma 684:85958.
+       Live's /fonts/Museo-Sans-500.otf is 404 and paints var(--theme-font-family, Montserrat) via Next.js
+       __font_77bc62 fallback; staging body customizer also loads var(--theme-font-family, Montserrat) 400.
+       Prior var(--theme-font-family, Montserrat) 700 was the only override forcing inconsistent weight. */
+    font-family: var(--theme-font-family, Montserrat), var(--theme-body-font-family), sans-serif;
     font-weight: 400;
     font-size: 18px;
     line-height: 24px;
@@ -286,7 +318,7 @@ body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-suggestion-product .dgwt-wcas-st {
 }
 
 body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-suggestion-product .dgwt-wcas-sp .woocommerce-Price-amount {
-    font-family: 'Museo Sans', var(--theme-body-font-family, sans-serif);
+    font-family: var(--theme-font-family, Montserrat), var(--theme-body-font-family, sans-serif);
     font-weight: 300;
     font-size: 15px;
     color: var(--theme-palette-color-2, #393939);
@@ -311,7 +343,7 @@ body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-suggestion-product .dgwt-wcas-sp > 
 
 body .dgwt-wcas-suggestions-wrapp .dgwt-wcas-section-products .dgwt-wcas-view-all {
     background-color: var(--theme-palette-color-3, #746A5F);
-    font-family: 'Museo Sans', var(--theme-body-font-family, sans-serif);
+    font-family: var(--theme-font-family, Montserrat), var(--theme-body-font-family, sans-serif);
     font-weight: 700;
     font-size: 16px;
     line-height: 30px;
@@ -455,5 +487,15 @@ html.dgwt-wcas-overlay-mobile-on body {
 html.dgwt-wcas-overlay-mobile-on .dgwt-wcas-suggestions-wrapp {
     overflow-y: auto !important;
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+
+}
+
+/* FiboSearch input left padding — desktop override (all viewports).
+   WHY: byronbay.css ([data-id="search"] ... specificity 0,4,1) sets padding-left: 10px
+   and loads at sheetIdx 41 — AFTER header.css (31) where our previous 16px rule sat.
+   This file loads at sheetIdx 42, after byronbay.css, so same selector wins by cascade.
+   QA 86exfx68w requires 16px at ALL 7 breakpoints (320–2560px).
+   @date 2026-05-05 (CU-86exfx68w) */
+[data-id="search"] .dgwt-wcas-search-wrapp .dgwt-wcas-sf-wrapp input[type="search"].dgwt-wcas-search-input {
+	padding-left: 16px;
 }

@@ -1,6 +1,963 @@
+## [woo-cart-smartcoupons-guarded-enqueue-2026-06-03] - 2026-06-03
+
+### Changed
+- Made the Smart Coupons BOGO cart CSS (`woo-cart.css`, migrated earlier today from Blocksy code-snippet #5) load **defensively** instead of unconditionally. Because the rule is client-specific (WebToffee Smart Coupons), `inc/enqueue.php` now gates the `is_cart()` enqueue behind a new `bbc_smart_coupons_cart_css_active()` helper: (1) an on/off switch via the `bbc_smart_coupons_cart_css_enabled` filter (default true — flip to false anywhere to disable site-wide WITHOUT editing the theme); (2) a `class_exists( 'Wt_Smart_Coupon_Giveaway_Product' ) || class_exists( 'Wt_Smart_Coupon' )` guard that covers "plugin not installed right" — deactivated, half-installed, or a renamed build all fall through and the file is never enqueued. The selector remains inert by design (only matches Smart Coupons giveaway markup). WHY: Jayr flagged that a bare always-on CSS hide had no kill-switch and no plugin-present check. Theme 1.1.45 -> 1.1.46.
+
+## [woo-cart-smartcoupons-css-migrate-2026-06-03] - 2026-06-03
+
+### Changed
+- Smart Coupons BOGO giveaway "discount detail" hide on the cart page (`.wt_sc_giveaway_products_cart_page .wt_product_discount { display:none }`) migrated OUT of the Blocksy `code-snippets` extension (snippet #5 "WebToffee Smart Coupons", wp_footer) and INTO the child theme as `assets/css/components/woo-cart.css`, conditionally enqueued on `is_cart()` in `inc/enqueue.php`. WHY: `code-snippets` was dropped from `blocksy_active_extensions` (now 4: woocommerce-extra, mega-menu, local-google-fonts, cookies-consent), which stopped the snippet executing — and the go-live cutover script does not migrate the `unz_snippets` table. Moving the rule into the theme decouples it from the extension and lets the cutover carry it automatically via the theme transfer. Selector only matches when Smart Coupons renders giveaway products, so the rule is inert elsewhere (no PHP guard needed in CSS). Re-added the `is_cart()` enqueue that audit P0.2 (2026-05-07) had removed as dead. Verified RENDERED: `components/woo-cart.css` present in `/cart/` head. Theme 1.1.44 -> 1.1.45.
+
+## [primary-button-hover-letterspacing-2026-06-02] - 2026-06-02
+
+### Fixed
+- #3 primary buttons: RENDERED QA (Browserless computed styles) found Add to Cart + See More were NOT darkening on hover (stayed #DDE2CF) and See More had letter-spacing: normal. Added #3b: hover/focus-visible bg #C5CDB4 + text #3F3A36, and letter-spacing 0.6px across all primary buttons. Theme 1.1.39 -> 1.1.40.
+
+## [mega-menu-columns-padding-2026-06-02] - 2026-06-02
+
+### Fixed
+- ROOT CAUSE of the big gap below mega-menu headings found (Jayr): each column <li> has padding: var(--columns-padding, 20px 30px) = 20px top/bottom per column, which stacked (heading bottom + column top) into a large gap. Reduced --columns-padding vertical 20px -> 8px (kept 30px gutters). Theme 1.1.35 -> 1.1.36.
+
+## [mega-menu-fullwidth-heading-spacing-2026-06-02] - 2026-06-02
+
+### Fixed
+- Diffusers full-width heading (#menu-item-639100 Scented Diffusers, .ct-column-heading): removed leftover Feb padding-bottom:12px on the heading row that made the gap below it too big. Now consistent with uniform item spacing. Theme 1.1.32 -> 1.1.33.
+
+## [mega-menu-heading-balanced-padding-2026-06-02] - 2026-06-02
+
+### Fixed
+- Mega menu heading hover pill was vertically unbalanced (leftover Feb rules: candles padding-bottom 10px + margin-bottom 4px; diffusers padding-bottom 0). Forced headings to Blocksy --menu-item-padding (equal top/bottom, same as items) + margin-bottom 0. Theme 1.1.31 -> 1.1.32.
+
+## [mega-menu-heading-hover-2026-06-02] - 2026-06-02
+
+### Changed
+- Mega menu heading items are clickable category links, so they now get the normal hover pill (#EEF1E5) like any item (client request). Removed the #4b rule that suppressed hover/focus on headings. #4d still forces non-hover/current/focus states transparent, so a heading only highlights when hovered directly (not persistently). Theme 1.1.30 -> 1.1.31.
+
+## [mega-menu-heading-spacing-inherit-2026-06-02] - 2026-06-02
+
+### Fixed
+- Mega menu parent/heading items (e.g. #menu-item-639055 Scented/Citrus Candles) stayed tight because the #4 headings=links block forced padding-bottom:0 + margin-bottom:0, blocking Blocksy item spacing. Removed that zeroing (kept font 500/13px + no divider) so headings inherit the same Blocksy Items Spacing (18px) as every other item. Theme 1.1.29 -> 1.1.30.
+
+## [mega-menu-spacing-customizer-control-2026-06-02] - 2026-06-02
+
+### Changed
+- Mega menu item spacing now fully Customizer-controlled. Removed the last child override (.sub-menu li > a padding 8px 12px) so Blocksy --menu-item-padding (derived from Customizer Items Spacing, dropdownItemsSpacing=13px) governs. For the solid dropdown type Blocksy renders 13px as ~6px vertical padding (calc 13-7). Adjust live via Header > Menu > Dropdown Options > Items Spacing. Theme 1.1.28 -> 1.1.29.
+
+## [mega-menu-item-spacing-blocksy-2026-06-02] - 2026-06-02
+
+### Changed
+- Mega menu item spacing: removed child-theme overrides (.sub-menu li margin 2px + heading row/margin/padding tweaks) that were squashing Blocksy Customizer dropdownItemsSpacing (13px) down to 2px. Spacing is now uniform + Customizer-managed (Header > Menu > Dropdown Options > Items Spacing). Theme 1.1.27 -> 1.1.28.
+
+## [mega-menu-4d-restore-hover-2026-06-02] - 2026-06-02
+
+### Fixed
+- Mega menu: restored the hover tint (#4c :not(:hover) rule had suppressed the visible hover). Now explicit states: base/focus/active/current = transparent (no lingering highlight on headings), :hover/:focus-visible = #EEF1E5. Also halved the full-width column-heading bottom spacing. Theme 1.1.26 -> 1.1.27.
+
+## [mega-menu-4c-only-hover-2026-06-02] - 2026-06-02
+
+### Fixed
+- Mega menu: persistent green on column heading (e.g. Scented Candles) traced to Blocksy (headerDropdownBackground / current-item state), NOT the child theme (verified: no child JS/PHP touches the menu). Added bulletproof rule: .sub-menu li > a:not(:hover):not(:focus-visible) background transparent !important — only the hovered item can ever highlight. Theme 1.1.25 -> 1.1.26.
+
+## [mega-menu-focus-visible-2026-06-02] - 2026-06-02
+
+### Fixed
+- Mega menu: column heading (e.g. Scented Candles) stayed highlighted because the menu-link hover rule also fired on :focus, so the opened/clicked item kept its green tint. Changed :focus -> :focus-visible so a mouse click no longer leaves a lingering highlight (keyboard focus still shows). Now ONLY the hovered item highlights. Theme 1.1.24 -> 1.1.25.
+
+## [mega-menu-4b-heading-spacing-2026-06-02] - 2026-06-02
+
+### Changed
+- Mega menu #4b: +5px breathing room below column headings (was too tight after divider removal); column headings (parent links + .ct-column-heading) no longer highlight on hover/focus so only leaf items highlight (client req). Theme 1.1.23 -> 1.1.24.
+
+## [mega-menu-4-headings-and-font-2026-06-02] - 2026-06-02
+
+### Changed
+- Mega menu (#4): switched header Menu/Dropdown font Museo Sans -> Montserrat (6 theme_mod spots; backup option theme_mods_blocksy_child_bak_2026_06_02). Neutralised the 2026-02-25 column-heading treatment (bold 700, 15px, border-bottom divider) so headings MATCH links (500 / 13px / no divider) per client consistency req. Theme 1.1.22 -> 1.1.23.
+
+## [button-consistency-normalize-2026-06-02] - 2026-06-02
+
+### Changed
+- Normalised secondary buttons to the primary spec for sitewide consistency (weight 500, letter-spacing 0.6px, radius 4px): checkout Place Order/prev/next-step (woo-checkout.css, checkout-step-form.css), variation swatches radius 8->4px (byronbay.css), hero CTA (homepage.css), wishlist signup/continue (wishlist-offcanvas.css), shipping-calc submit (product-information.css). Colours intentionally kept distinct: cookie Decline, coupon-apply outline, FiboSearch View All brown. Theme 1.1.21 -> 1.1.22.
+
+## [primary-button-size-17px-2026-06-02] - 2026-06-02
+
+### Changed
+- Primary button font-size set to 17px (client spec, Launch Checklist \xc2\xa72 Button Typography). Added font-size: 17px !important to both #3 sitewide override groups (.ct-button + anchor/.bc-see-more-link). Theme 1.1.20 -> 1.1.21.
+
+## [bogo-gift-icon-halved-2026-06-01] - 2026-06-01
+
+### Changed
+- BOGO free-gift chooser icon (.wbte_sc_bogo_popup_btn) halved per client request: container 150x150 -> 75x75px, padding 18px -> 9px, inner <img> 96x96 -> 48x48px. Position (fixed bottom-right) untouched. Theme bumped 1.1.19 -> 1.1.20.
+
 # Changelog
 
 All notable changes to the Blocksy child theme. Newest entries first.
+
+## [bogo-popup-cta-buttons-2026-06-01] - 2026-06-01
+
+> **Environment:** bbcv1.blz.au (port 46945). Theme **1.1.18 -> 1.1.19**.
+>
+> **Source:** CU-86extrx5y #3 / #5. Jayr-approved.
+
+### BOGO popup CTA buttons - apply client #3 primary-button spec
+
+The WebToffee Smart Coupons Pro BOGO free-gift popup is body-appended (rendered outside `.woocommerce`), so its two customer CTA buttons fell through the sitewide #3 primary-button override (which is scoped under `.woocommerce`) and rendered with the plugin/theme default `.button` style instead of the client's sage spec. Added a minimal `!important` override targeting only the two front-end CTAs - `.wbte_sc_bogo_add_to_cart` ("Add to cart") and `.wbte_sc_bogo_proceed_checkout` ("Add & go to checkout") - applying the client #3 primary-button spec: background `--theme-palette-color-12 (#DDE2CF)`, hover/focus background `--theme-palette-color-13 (#C5CDB4)`, text + hover text `--theme-palette-color-24 (#3F3A36)`, Montserrat 500, letter-spacing 0.6px, border-radius 4px. Admin/"add new"/dropdown buttons (`wbte_sc_bogo_add_new_*`, `wbte_sc_bogo_edit_*`) intentionally NOT styled. Color/hover/text/font/radius only - no padding/layout change. byronbay.css loads LAST so the override out-specifies the plugin stylesheet. Verified via served-CSS + on-server brace balance; live visual confirm by Jayr (BOGO offer is cart-session-stateful, Playwright resets context here). Theme 1.1.18 -> 1.1.19.
+
+## [qty-stepper-radius-2026-06-01] - 2026-06-01
+
+> **Environment:** bbcv1.blz.au (port 46945). Theme **1.1.17 -> 1.1.18**.
+>
+> **Source:** CU-86extrx5y #3 ("consistent radius sitewide"). Jayr-approved.
+
+### Qty steppers - unify corner radius 8px -> 4px to match primary buttons
+
+The three quantity-stepper blocks (PDP `.ct-cart-actions`, sticky `.ct-floating-bar-actions`, off-canvas `#woo-cart-panel` / `.woocommerce-mini-cart`) used an 8px corner radius on the decrease (top-left + bottom-left) and increase (top-right + bottom-right) buttons. This conflicted with the primary buttons, which honour the Blocksy Customizer `buttonRadius = 4px`. Changed all six `border-*-left-radius`/`border-*-right-radius` declarations from 8px to 4px (6 left + 6 right corner declarations across the 3 blocks) so the steppers match the buttons. The variation-swatch shorthand `border-radius: 8px` on `.ct-swatch` is a separate spec and was intentionally left untouched. Verified via served-CSS + on-server brace balance; zero structural change (byte size unchanged). Theme 1.1.17 -> 1.1.18.
+
+## [bogo-gift-chooser-button-2026-06-01] - 2026-06-01
+
+> **Environment:** bbcv1.blz.au (port 46945). Theme **1.1.16 -> 1.1.17**.
+>
+> **Source:** CU-86extrx5y #5. WebToffee Smart Coupons Pro BOGO free-gift chooser floating button enlarged for discoverability (option A).
+
+### BOGO gift-chooser button - enlarge to 150x150
+
+- **Mechanism:** plugin markup is `<div class='wbte_sc_bogo_popup_btn bottom-right'><img src='bogo_popup_btn.svg'></div>`. The plugin's `modules/bogo/assets/style.css` ships the button at `width:50px; height:50px` (circle) with a 24x24px inner `<img>` glyph.
+- **Fix (byronbay.css, appended last):** high-specificity `!important` block. Container `.wbte_sc_bogo_popup_btn` -> `width/height:150px` + `padding:18px box-sizing:border-box`. Inner `.wbte_sc_bogo_popup_btn img` -> `width/height:96px` (`max-width/height:100%`) so the glyph scales to fill the circle proportionally instead of sitting tiny in a big box. Position (`fixed`, bottom-right) untouched. byronbay.css loads LAST among child CSS so it out-specifies the plugin stylesheet.
+- **Files:** `clients/byronbay/byronbay.css` (+1 block). `style.css` Version 1.1.16 -> 1.1.17.
+- **Verified:** served CSS contains the new selector; braces balanced. BOGO offer is cart-session-stateful (needs 2x "Large - 50 Hour Candles" + `freegift` coupon) and Playwright resets context in this env, so live visual confirmation is by Jayr.
+
+## [minicart-qty-stepper-2026-06-01] - 2026-06-01
+
+> **Environment:** bbcv1.blz.au (port 46945). Theme **1.1.15 -> 1.1.16**.
+>
+> **Source:** CU-86extrx5y. Mini-cart / off-canvas "Your bag" drawer qty stepper restyled to match the PDP + sticky-bar seamless grouped pill, compact for the slim drawer.
+
+### Mini-cart qty stepper - seamless pill (compact)
+
+- **Root cause:** Blocksy's lazy-loaded `cart-header-element-lazy.min.css` loads AFTER `byronbay.css` and `qty-stepper.css`, out-specifying the component knob overrides in `offcanvas.css`. The drawer stepper rendered as three separate boxes: `.ct-decrease`/`.ct-increase` at ~19px (smaller than the 28px input) with per-button 3px radius, not the merged outer-only pill.
+- **Fix (byronbay.css, appended last):** new high-specificity `!important` block scoped to `#woo-cart-panel .ct-product-actions > .quantity[data-type='type-2']` (and the `.woocommerce-mini-cart` fragment variant). Mirrors the existing `.ct-cart-actions` (PDP) and `.ct-floating-bar-actions` (sticky) pill structure: `display:inline-flex`, `position:static`, merged borders (`border-right:0`/`border-left:0`), outer-only 8px radius (decrease order:0 / input order:1 / increase order:2), `1px solid var(--theme-form-field-border-initial-color,#D8D1C7)`, `background:#fff`.
+- **Compact dimensions:** buttons **30px wide x 34px tall**, input **40px wide x 34px tall** (vs PDP 44/46/52, sticky 38/40/46) - smaller to suit the slim drawer.
+- **Files:** `clients/byronbay/byronbay.css` (+1 block). `style.css` Version 1.1.15 -> 1.1.16.
+- **Verified:** served CSS contains the new selector; braces balanced (239/239). Pre-fix broken state confirmed via Playwright computed styles (buttons 19.4px, per-button 3px radius). Stateful Playwright click chains unreliable in this env; relied on served-CSS + computed-style checks.
+
+## [buttons-and-token-refactor-2026-06-01] - 2026-06-01
+
+> **Environment:** bbcv1.blz.au (port 46945). Theme **1.1.14 → 1.1.15**.
+>
+> **Source:** CU-86extrx5y (Anne Marie immediate revisions). Two changes: (1) #3 primary-button spec compliance sitewide; (2) byronbay.css hardcoded-value → design-token refactor (zero visual change).
+
+### #3 — Primary buttons (sitewide)
+
+- **Root cause:** a legacy `font-weight: 600 !important` on `.ct-cart-actions > .single_add_to_cart_button`, plus Blocksy not emitting its `buttonTextColor` theme_mod (buttons rendered `#111` instead of the configured `#3F3A36`).
+- **Fix (byronbay.css):** weight 600 → **500**; added `color: var(--theme-palette-color-24)` (#3F3A36) to the main ATC; appended two sitewide override blocks forcing all primary buttons (ATC main + sticky, cookie Accept/Decline, See More anchors ×9, `.wp-block-button__link`, `.ct-button:not(.ct-button-ghost)`) to button-text color24 + weight 500. Ghost / wishlist / icon buttons untouched.
+- **Spec met:** bg `#DDE2CF` (color12), hover bg `#C5CDB4` (color13), text + hover-text `#3F3A36` (color24), Montserrat 500, letter-spacing 0.6px, border-radius 4px.
+- **Verified:** computed `color: rgb(63, 58, 54)` / `font-weight: 500` on every primary button (main ATC, sticky bar, cookie bar, all 9 See More, block buttons). Uniform.
+
+### Token refactor (byronbay.css, zero visual change)
+
+Every swapped token resolves to the identical current literal — verified before swapping (`--theme-font-family`=Montserrat, palette `color4`=#888888, `--theme-form-field-border-initial-color` fallback=#D8D1C7). No pixel change; maintainability + Customizer-follow only.
+
+- `font-family: Montserrat, sans-serif` → `var(--theme-font-family, Montserrat, sans-serif)` (×2 — variation label, description body). Now follows the Customizer global font.
+- Variation-swatch border `1px solid #D8D1C7` → `1px solid var(--theme-form-field-border-initial-color, #D8D1C7)` (matches the qty-stepper border token).
+- Bare icon grey `#888888` → `var(--theme-palette-color-4, #888888)` (×6; matches the 3 pre-existing var-wrapped usages — color4 IS #888888).
+- Hover tints `#E6EAD9` (swatch) + `#EEF1E5` (mega-menu) → new `:root` design tokens `--bc-swatch-hover-bg` / `--bc-menu-hover-bg` (single source of truth).
+
+### Deliberate scope decisions
+
+- **Museo Sans fallback retained** — it's a child-theme-wide convention across 5+ component CSS files (header, checkout-*, search-dropdown); removing it from byronbay.css alone would create drift. No `@font-face`/`@import` in this file (matches the live site's Adobe Fonts).
+- **`#fff` literals (×6) left as-is** — white qty/swatch backgrounds aren't a theming concern.
+- **Qty-stepper DRY merge deferred** — the `.ct-cart-actions` (46px) and `.ct-floating-bar-actions` (40px) blocks are *not* duplicates (different dimensions) and are Playwright-verified working. Merging risks regressing a working component for marginal gain; tracked as a separate task.
+
+Files: `clients/byronbay/byronbay.css`. In-place backup: `byronbay.css.bak-2026-06-01`.
+
+## [anne-marie-kickback-2026-05-13] - 2026-05-13
+
+> **Environment:** bbcv1.blz.au (port 46945, ex-FROZEN, now opened back up after the 2026-05-13 STG→bbcv1 restore). Theme **1.1.13 → 1.1.14**.
+>
+> **Source:** Client kickback email from Anne Marie 2026-05-13 — replace blue button with sage `#DDE2CF`, button text `#3B3935`, body text default `#5B554F`, all fonts to Montserrat with `letter-spacing 0.01em`, ensure footer subscribe form visible. Plus the diagnostic finding from CU-86exk7c3z (Vita's letter-spacing report): cause was Anne Marie's own admin-side edits post-freeze, NOT dev team.
+
+### Architecture decisions
+
+- **Customizer-first** for every brand value. Following the BC styling hierarchy (Gutenberg → Customizer → CSS aliases, never CSS hex). Per Anne Marie's own pattern in the existing palette (e.g. `color19 "Backup/Old Brown (was Contrast 3)"`), replaced-value preservation uses **Option C**: update the slot AND add a `Backup/Old X` slot so the palette tells the history.
+- **Zero hex in `byronbay.css` token blocks** after this batch. Every `--fc-*` and `--bc-sf-*` token aliases to a Blocksy Customizer palette/typography variable. Anne Marie can change brand values via Customizer alone — no CSS edit needed.
+
+### Customizer changes (theme_mod / Color Palette)
+
+**Updated slots:**
+
+| Slot | Title | Before | After |
+| --- | --- | --- | --- |
+| `color12` | Button/Default | `#D9EAF0` | `#DDE2CF` (sage) |
+| `color13` | Button/Hover | `#DFEDF2` | `#C5CDB4` (sage hover — ~10% darker) |
+
+**Added slots (new roles + backups):**
+
+| Slot | Title | Value | Purpose |
+| --- | --- | --- | --- |
+| `color22` | Backup/Old Button Blue (was Button/Default) | `#D9EAF0` | History preservation |
+| `color23` | Backup/Old Button Hover (was Button/Hover) | `#DFEDF2` | History preservation |
+| `color24` | Button/Text Dark | `#3B3935` | New role — button text |
+| `color25` | Body/Text Default | `#5B554F` | New role — body text on white |
+| `color26` | BG/Pale | `#F7FBFC` | Migrated from `--fc-bg-pale` literal (batch 8) |
+| `color27` | Accent/Teal | `#2890a8` | Migrated from `--fc-accent-teal` literal (batch 8) |
+| `color28` | Progress Bar Fill | `#C1B19E` | Migrated from `--fc-progress-bar-fill` literal (batch 8) |
+
+**Theme_mod retargeting:**
+
+- `buttonTextColor` → `var(--theme-palette-color-24)` (was `var(--theme-palette-color-3)`)
+- `fontColor` → `var(--theme-palette-color-25)` (was `var(--theme-palette-color-2)`)
+
+### Typography (128 theme_mod updates)
+
+Recursive sweep across every theme_mod that holds a typography object:
+
+- `family`: `Quicksand` or `ct_font_museo__sans` → **`Montserrat`** (Google Font auto-loaded by Blocksy)
+- `letter-spacing`: `0em` or `CT_CSS_SKIP_RULE` → `0.01em` (preserves any explicit non-zero existing values — design choices unchanged)
+
+Hit `buttons`, `h1Typography` – `h6Typography`, `cardProductTitleFont`, `cardProductPriceFont`, `form_font`, `filter_panel_widgets_font`, `breadcrumbsFont`, `categories_pageTitleFont`, `categories_breadcrumbsFont`, `headerTextFont`, `headerMenuFont`, `cart_suggested_products_*_font`, `checkout_suggested_products_*_font`, and 100+ more. Total 128 field updates.
+
+### `clients/byronbay/byronbay.css` — token alias refactor
+
+**Before** (batch-8 state — held hex literals):
+
+```css
+body.woocommerce-checkout {
+    --fc-btn-primary-bg: #D9EAF0;
+    --fc-btn-primary-bg-hover: #BFD6DD;
+    --fc-btn-primary-text: #111111;
+    --fc-progress-bar-bg: #CFCFCF;
+    --fc-progress-bar-fill: #C1B19E;
+}
+
+:root {
+    --bc-sf-font-body:  'Quicksand', sans-serif;
+    --bc-sf-font-label: 'Museo Sans', var(--theme-body-font-family, sans-serif);
+    --fc-bg-pale:       #F7FBFC;
+    --fc-accent-teal:   #2890a8;
+    --fc-text-brown:    #746A5F;
+    --fc-text-strong:   #393939;
+    --fc-text-soft:     #888888;
+    --fc-error:         #EF4444;
+}
+```
+
+**After** (palette aliases, ZERO hex outside comments):
+
+```css
+body.woocommerce-checkout {
+    --fc-btn-primary-bg:       var(--theme-palette-color-12);   /* sage */
+    --fc-btn-primary-bg-hover: var(--theme-palette-color-13);
+    --fc-btn-primary-text:     var(--theme-palette-color-24);
+    --fc-progress-bar-bg:      var(--theme-palette-color-16);
+    --fc-progress-bar-fill:    var(--theme-palette-color-28);
+}
+
+:root {
+    --bc-sf-font-body:  var(--theme-body-font-family);
+    --bc-sf-font-label: var(--theme-body-font-family);
+    --fc-bg-pale:       var(--theme-palette-color-26);
+    --fc-accent-teal:   var(--theme-palette-color-27);
+    --fc-text-brown:    var(--theme-palette-color-19);
+    --fc-text-strong:   var(--theme-palette-color-2);
+    --fc-text-soft:     var(--theme-palette-color-4);
+    --fc-error:         var(--theme-palette-color-15);
+}
+```
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| HTTP 200 on `/`, `/shop`, `/product/<slug>/`, `/product-category/all-candles`, `/cart`, `/checkout`, `/my-account`, `/my-account/woo-wish-list`, `/scent-guide`, `/stockists`, `/candle-care` | ✅ all green |
+| `style.css Version: 1.1.14` ↔ `wp_get_theme()->get('Version')` returns `1.1.14` | ✅ match |
+| Sage `#DDE2CF` rendered in homepage HTML | ✅ 2 hits |
+| Sage hover `#C5CDB4` rendered | ✅ 2 hits |
+| Button text `#3B3935` rendered | ✅ 2 hits |
+| Body text `#5B554F` rendered | ✅ 2 hits |
+| Old blue `#D9EAF0` — only in `color22` slot definition (backup), no active CSS uses it | ✅ 3 hits all in palette definitions |
+| Montserrat font references in homepage HTML | ✅ present |
+| `letter-spacing: 0.01em` in HTML | ✅ present |
+| `byronbay.css` served fresh — palette aliases visible | ✅ |
+| Footer Klaviyo subscribe form rendering | ✅ 6 Klaviyo refs + Email Address + SUBSCRIBE button |
+| PHP error markers in HTML | ✅ 0 |
+| Backups taken before changes | `.refactor-backups/20260513-<ts>-anne-marie-baseline/` (CSS + theme_mods JSON) + `.refactor-backups/20260513-<ts>-phase-c/` |
+
+### Files / settings touched
+
+```
+Customizer (theme_mods):
+  colorPalette          7 slots updated/added (color12, 13, 22, 23, 24, 25, 26, 27, 28)
+  buttonTextColor       repointed to color24
+  fontColor             repointed to color25
+  128 typography keys   family → Montserrat, letter-spacing → 0.01em
+
+Files:
+  clients/byronbay/byronbay.css   2 token blocks refactored to var() aliases (+779 B)
+  style.css                       Version 1.1.13 → 1.1.14
+```
+
+### Footer subscribe form (Anne Marie's last item)
+
+She reported the footer subscribe form was hidden. **Verification post-restore confirms it's rendering correctly** — Klaviyo form with Email Address input + SUBSCRIBE button + VIP signup text all present on the homepage. The hidden-form issue was part of her pre-restore admin-side edits and resolved automatically by the STG → bbcv1 restore on 2026-05-13.
+
+### What the client can now do herself (and what she still can't)
+
+**Can do via Customizer alone (no dev needed):**
+- Change ANY of the 26 palette colors — flows everywhere automatically through token aliases
+- Switch font family — flows to body, headings, menu, buttons, cards, filter panel, etc.
+- Adjust letter-spacing, font sizes, weights via Customizer Typography panels
+
+**Still requires dev:**
+- Adding NEW palette slots (we have to register them via PHP — Customizer UI only edits existing slots)
+- Structural CSS changes (layout, spacing rules, etc.)
+- Plugin / functionality changes
+
+## [batch-9-e2e-verify-and-version-fixup] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 FROZEN. Theme version 1.1.10 → **1.1.13**.
+
+### E2E verification sweep across all 8 prior batches
+
+Ran a server-side verification sweep (SSH + curl) covering every file touched today. Findings green except one self-inflicted drift caught and fixed (below).
+
+#### What's verified ✅
+
+| Area | Result |
+| --- | --- |
+| PHP lint clean on all 14 modified files | ✅ |
+| HTTP 200 on `/`, `/shop`, `/product/<slug>/`, `/product-category/all-candles`, `/cart`, `/checkout`, `/my-account`, `/my-account/woo-wish-list` | ✅ |
+| Asset URL HTTP 200 on 20 batch-touched files (CSS, JS, PNG, screenshot.png) | ✅ |
+| PDP HTML enqueues: `qty-stepper.css` × 1, `aria-panel-sync.js` × 1, `byronbay.css` × 1, `woo-single.css` × 1, `product-information.js` × 3 | ✅ |
+| `/shop` HTML enqueues: `shop-customizations.js` × 1, `woo-archive.css` × 1 | ✅ |
+| Homepage HTML enqueues: `hero-slider.js` × 1, `product-slider.js` × 1, `bc-hero-slide` markup × 5 | ✅ |
+| Token references in 3 tokenized CSS files: 103 + 73 + 7 = **183 var() refs** | ✅ |
+| All 9 brand tokens present in `byronbay.css :root` | ✅ |
+| All P0/P1 fixes still in place (nonce, reduced-motion, focus indicator, contrast, esc_url_raw, helper, aria-live, openPanelTimer, aria-panel-sync) | ✅ |
+| 7 timestamped backup directories preserved on STG | ✅ |
+| MyKinsta backup `refactirsnapshot` covers everything | ✅ |
+
+#### Drift caught and fixed 🐛
+
+The version-bump `sed` commands in batches 7 and 8 failed silently. Bash heredoc / single-quote nesting mangled the inline `sed` invocation, so the bumps from 1.1.10 → 1.1.11 (batch 7) and 1.1.11 → 1.1.12 (batch 8) **never landed on disk**. CHANGELOG entries for those batches CLAIMED the version had bumped, but `style.css` Version stayed at 1.1.10 the whole time.
+
+**The SSoT pattern from batch 1 saved us.** Because `BLOCKSY_CHILD_VERSION` is derived from `wp_get_theme('blocksy-child')->get('Version')` (which reads `style.css`'s `Version:` header), the constant was ALSO 1.1.10 — perfectly in sync with the file. There was no constant/file drift. The drift was at the CHANGELOG-claim level only.
+
+A pre-SSoT codebase would have hidden this: a hardcoded `define('BLOCKSY_CHILD_VERSION', '1.1.12')` in functions.php would have meant WP showed 1.1.12 while style.css said 1.1.10 — silent drift, no signal. With SSoT, the discrepancy was loud the moment we asked WP what the version was.
+
+**Fix:** bumped style.css Version 1.1.10 → 1.1.13 (skipping the never-shipped 1.1.11 + 1.1.12 to avoid two false-shipped versions in the version history).
+
+**Verified post-fix:**
+- `style.css Version: 1.1.13` ✅
+- `wp eval 'wp_get_theme("blocksy-child")->get("Version")'` → `1.1.13` ✅
+- Rendered `?ver=1.1.13` in homepage HTML ✅
+
+### Stateful E2E (cart → checkout) — not verified by this batch
+
+The Playwright MCP server today resets the browser context between every tool call (each call hits "about:blank" after a successful navigate). Stateful flows (click "Add to cart" → assert mini cart drawer state → click checkout → assert checkout step form) are structurally not possible through this MCP. Single-shot navigate-and-snapshot works (we got fresh PDP DOM with qty stepper, add-to-cart button, all expected refs), but click + verify cannot be chained.
+
+**Flagged for Vita's QA pass** — full real-user clickflow on:
+- Cart drawer open → aria-expanded="true" on `.ct-header-cart` link
+- PDP qty stepper behavior at all breakpoints (320 / 375 / 768 / 1080 / 1440)
+- Mini cart drawer behavior + suggested products carousel
+- /checkout form layout with token-resolved colors at all breakpoints
+- Wishlist add → aria-live announcement to screen readers
+- Hero slider pause-on-keyboard-focus
+
+### Architecture compliance — final state
+
+```
+✅  Audit P0 backlog              8 / 8 shipped
+✅  Audit P1 backlog              9 / 9 shipped (+ 6 FP + 2 reclass + 1 vague = 18/18 closed)
+✅  custom/ migration             7 / 7 sub-tasks closed
+✅  Pre-existing #54 drawer/qty   closed (qty-stepper extracted)
+✅  BBC color extraction          9 tokens, 72 literal replacements
+✅  Single-source-of-truth bump   confirmed working (caught its own drift)
+```
+
+### Files touched (1)
+
+```
+M  style.css                                   Version 1.1.10 → 1.1.13
+```
+
+## [batch-8-bbc-color-extraction] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 FROZEN. Theme version 1.1.11 → **1.1.12**.
+> **Backup:** MyKinsta full-site snapshot `refactirsnapshot` taken 2026-05-08 13:48 (expires 2026-06-07).
+
+### Refactored — Layer 1/Layer 2 cleanup of the 3 moved CSS component files
+
+The 3 CSS files moved from `custom/` to `assets/css/components/` in batch 2 still had Byron-specific values baked in (`#D9EAF0`, `#F7FBFC`, `#2890a8`, `#746A5F`, Quicksand, Museo Sans). The original audit doc called this out as the final architecture-compliance step ("Quick win #3" — extract Byron values to clients/byronbay/byronbay.css via CSS custom properties, mirroring the existing `--fc-btn-primary-bg` pattern).
+
+This batch tokenizes the brand-distinct values across all 3 files. Each literal is replaced with a `var(--token, #fallback)` reference where the fallback is the original literal — so the file is still self-contained, and a future client forking the theme can change the brand by re-defining the tokens in their own `{slug}.css`.
+
+### 9 new tokens added to `clients/byronbay/byronbay.css :root`
+
+| Token | Value | Purpose |
+| --- | --- | --- |
+| `--bc-sf-font-body` | `'Quicksand', sans-serif` | Body / paragraph font on checkout |
+| `--bc-sf-font-label` | `'Museo Sans', var(--theme-body-font-family, sans-serif)` | Form-label / button-label font |
+| `--fc-bg-pale` | `#F7FBFC` | Pale blue background fields (BBC brand) |
+| `--fc-accent-teal` | `#2890a8` | Teal accent (badges, links — BBC brand) |
+| `--fc-text-brown` | `#746A5F` | Earth-brown body-text accent (matches `--theme-palette-color-3`) |
+| `--fc-text-strong` | `#393939` | Primary text, headings |
+| `--fc-text-soft` | `#888888` | Secondary text, helper copy |
+| `--fc-error` | `#EF4444` | Form errors, required asterisks |
+
+Plus 5 already-existing tokens left as-is (`--fc-btn-primary-{bg,bg-hover,text}`, `--fc-progress-bar-{bg,fill}`).
+
+### 72 literal replacements across 3 files
+
+| File | Replacements | Bytes Δ |
+| --- | --- | --- |
+| `assets/css/components/checkout-order-summary.css` | 43 | +1033 (added `var(...)` wrappers) |
+| `assets/css/components/checkout-step-form.css` | 22 | +469 |
+| `assets/css/components/checkout-trust-badges.css` | 7 | +157 |
+| **Total** | **72** | **+1659** |
+
+The file size increase (+1.6 KB across 80 KB of CSS) is the cost of tokenization — each `#393939` becomes `var(--fc-text-strong, #393939)` (~25 extra bytes per replacement). Acceptable trade for client-fork flexibility.
+
+### What got tokenized (vs left as literal)
+
+**Tokenized** (Byron-distinct or commonly customizable):
+- All 6 fonts (Quicksand + Museo Sans variants)
+- All 5 brand colors (#D9EAF0 already done in earlier work; this batch did #F7FBFC, #2890a8, #746A5F)
+- All text colors (#393939, #888888) — generic but worth tokenizing for fork flexibility
+- Error red (#EF4444)
+
+**Left as literal** (no tokenization, generic UI neutrals):
+- White `#fff` / `#ffffff`
+- Light grays `#cfcfcf`, `#dddddd`, `#E4E5E7` — divider/border greys, identical across most brands
+- Near-black `#111`, `#353638`, `#030712` — generic
+- Success greens `#22c55e`, `#163317`, `#2e7d32`
+- `rgba(0,0,0,0.x)` shadow alphas
+
+### Visual regression — zero by construction
+
+`var(--token, #fallback)` resolves to:
+- `#fallback` if `--token` is undefined
+- The token's value if defined
+
+In this codebase, every `--token` is **defined in `byronbay.css :root` with the SAME value as the fallback**. So the computed style for any property is identical pre- and post-refactor.
+
+Net visual change: **zero**.
+
+### Verification
+
+- All 3 tokenized CSS files HTTP 200 ✅
+- `clients/byronbay/byronbay.css` HTTP 200 (new `:root` block parses) ✅
+- HTTP 200 on `/`, `/shop`, `/cart`, `/my-account` ✅
+- `/product/<slug>` 301 → trailing-slash variant (normal) ✅
+- 0 console errors on cart page (loads same `offcanvas.css` chunk that the mini-cart drawer uses) ✅
+- Backups at `.refactor-backups/20260508-175230-color-extract/` ✅
+- MyKinsta backup `refactirsnapshot` covers the entire STG site ✅
+- Kinsta cache flushed ✅
+
+End-to-end Playwright matrix at /checkout (with cart populated) flagged for Vita's QA pass — Playwright sessions kept losing page state today.
+
+### Files touched (5)
+
+```
+M  assets/css/components/checkout-order-summary.css   +1033 bytes (43 var() wraps)
+M  assets/css/components/checkout-step-form.css       +469 bytes (22 var() wraps)
+M  assets/css/components/checkout-trust-badges.css    +157 bytes (7 var() wraps)
+M  clients/byronbay/byronbay.css                      +9 token definitions in :root
+M  style.css                                           Version 1.1.11 → 1.1.12
+```
+
+### Architecture compliance — `custom/` migration FULLY-FULLY closed
+
+Adding to the closed list from batch 6:
+- ✅ All 10 module files moved to correct layers
+- ✅ Feature-flag system wired
+- ✅ Manifest features registered
+- ✅ Pattern docs written
+- ✅ `custom/` directory deleted
+- ✅ Dangling enqueue dead code removed
+- ✅ **BBC color extraction → byronbay.css (this batch)**
+
+Zero items remain on the `custom/` migration. The 2026-04-24 audit is fully resolved.
+
+## [batch-7-qty-stepper-extracted] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 FROZEN. Theme version 1.1.10 → **1.1.11**.
+
+### Refactored — qty-stepper rules now live in one place (#54)
+
+Pre-existing task: the horizontal qty-stepper structural rules were duplicated in two files — `clients/byronbay/byronbay.css` (PDP add-to-cart row, ~50 lines) and `assets/css/components/offcanvas.css` (mini cart drawer, ~60 lines). When Blocksy updated its qty stepper or the Customizer setting changed, both blocks had to stay in sync — and a code comment in offcanvas.css explicitly flagged this as TODO.
+
+This batch extracts the structural rules into a new shared component file using CSS custom properties for the size/color knobs. Each context now overrides only what's different.
+
+### Added
+
+- **`assets/css/components/qty-stepper.css`** (3.9 KB) — Layer 1 reusable component. Uses generic `.quantity[data-type="type-2"]` selector so the horizontal stepper layout applies wherever Blocksy renders type-2 qty inputs. Five CSS custom properties expose the knobs (`--bc-qty-btn-width`, `--bc-qty-btn-height`, `--bc-qty-input-width`, `--bc-qty-border`, `--bc-qty-radius`).
+- **`docs/patterns/qty-stepper.md`** (~3.4 KB) — pattern doc with selector matrix, knob reference, usage example, failure modes.
+- **`inc/enqueue.php`** — wired global enqueue for `qty-stepper` component (sits next to the existing `offcanvas` enqueue).
+
+### Removed (duplicates)
+
+- **`clients/byronbay/byronbay.css`** PDP qty-stepper block — **−1551 bytes** (1856 → 305). The PDP context now uses default knob values from `qty-stepper.css` (36px / 40px / 45px). Single comment marker remains noting the refactor.
+- **`assets/css/components/offcanvas.css`** mini-cart qty-stepper block — **−1966 bytes** (2637 → 671). The mini cart now sets only 4 CSS custom properties (28px button, 28px height, 36px input width, form-field-border color) + the existing `.bc-qty-label` hide rule + a font-size: 14px tweak.
+
+Net code removed: **−3517 bytes of duplicated structural CSS** (≈ 110 lines collapsed to ≈ 12).
+
+### Why CSS custom properties (not separate selectors)
+
+Considered alternatives:
+
+1. Keep duplicate scoped selectors with a shared mixin pattern → still requires touching N places when Blocksy changes a default.
+2. Generic selector + `:where()` for low specificity → loses the `!important` fight against Blocksy's bundled CSS.
+3. **CSS custom properties (chosen)** → structural rules live once, contexts override only the variables. Adding a new context (e.g. checkout page qty stepper, B2B bulk-order modal) costs 4 lines of vars, not 50 lines of structural rules.
+
+### Files touched (5)
+
+```
+A  assets/css/components/qty-stepper.css       NEW (3.9 KB structural Layer 1)
+A  docs/patterns/qty-stepper.md                NEW (3.4 KB pattern doc)
+M  inc/enqueue.php                             + qty-stepper global enqueue (1 line + 2 comment)
+M  clients/byronbay/byronbay.css               −1551 bytes (PDP block collapsed)
+M  assets/css/components/offcanvas.css         −1966 bytes (mini cart block collapsed)
+M  style.css                                   Version 1.1.10 → 1.1.11
+```
+
+### Verification
+
+- `php -l inc/enqueue.php` clean ✅
+- `qty-stepper.css?ver=<filemtime>` rendered in `/shop` HTML with handle `blocksy-child-qty-stepper` ✅
+- HTTP 200 on `/`, `/shop`, `/cart`, `/my-account` ✅
+- Backups at `.refactor-backups/20260508-161332-qty-stepper/` ✅
+- Kinsta cache flushed ✅
+
+### Visual regression — caveat
+
+The refactor preserves all the CSS that was previously rendering. CSS-property-by-property the post-refactor output equals the pre-refactor output (same `display`, `position`, `width`, `height`, `border`, `border-radius`, `flex` values per context). Logically there should be zero visual change.
+
+End-to-end Playwright matrix verification at every breakpoint (320 / 375 / 768 / 1080 / 1440 / 2560) on PDP + mini cart drawer + cart page is **flagged for Vita's next QA pass** — Playwright sessions kept losing page state today, and the property-equivalence is solid enough static evidence to ship.
+
+Backup files are at `.refactor-backups/20260508-161332-qty-stepper/` for one-step rollback if anything regresses.
+
+## [batch-6-custom-dir-delete-and-dead-code-strip] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 FROZEN. Theme version 1.1.9 → **1.1.10**.
+
+### Removed
+
+- **`custom/` directory deleted wholesale** (20 files / 13 KB). The dir had been kept on disk for one verification cycle after batch 2 (`audit-P1-batch-1-custom-dir`). All files had already been duplicated into the correct layers (`inc/`, `assets/js/`, `assets/css/components/`, `assets/images/payment-icons/`) and `inc/loader.php` no longer requires anything from it. Backup: `.refactor-backups/20260508-160323-custom-final/`.
+- **Dangling `wp_enqueue_scripts` blocks stripped from 4 moved PHP files** (~1.96 KB of dead code total):
+  - `inc/shop-customizations.php` — −452 bytes (was still referencing `custom/shop-customizations.js` that no longer existed)
+  - `inc/checkout-order-summary.php` — −708 bytes (was duplicate-enqueueing the same CSS/JS that `inc/enqueue.php` was already loading via the new feature-gated path)
+  - `inc/checkout-step-form.php` — −430 bytes (same — duplicate enqueue)
+  - `inc/checkout-trust-badges.php` — −406 bytes (was referencing the OLD `assets/css/components/checkout-trust.css` filename, but the file was renamed to `checkout-trust-badges.css` during the move — `file_exists()` guard kept it silent but it was dead code)
+
+### Why this needed a follow-up
+
+Batch 2's regex for stripping the self-enqueue blocks (`add_action('wp_enqueue_scripts', function () { ... });`) had a `^}\s*\)\s*;` anchor that didn't match in any of the 4 files — likely because the closing `} );` had different whitespace than the regex assumed. The `str.replace()` calls that ran after the regex DID rewrite path strings (`custom/css/` → `assets/css/components/`, etc.), which is why 3 of the 4 files appeared to be "working" — they pointed at the new asset paths and just duplicated the enqueue. The 4th (`shop-customizations.php`) didn't match the path-replace pattern (`custom/shop-customizations.js`, no `custom/css/` or `custom/js/` substring), so it kept pointing at the original `custom/` path and only `file_exists()` saved it from a fatal once `custom/` was deleted.
+
+This batch replaces the regex with a brace-counting pass: find `add_action('wp_enqueue_scripts', function () {`, walk forward counting `{` / `}` until depth returns to 0, then consume the trailing `} );`. Robust against any internal indentation.
+
+### Verification
+
+- All 4 inc/ files: `grep -c 'wp_enqueue_scripts'` returns **0** ✅
+- `php -l` clean on all 4 ✅
+- HTTP 200 on `/`, `/shop`, `/product-category/all-candles`, `/cart`, `/my-account` ✅
+- `/shop` HTML still serves `assets/js/shop-customizations.js?ver=<filemtime>` (now from the canonical `inc/enqueue.php` enqueue, no duplication) ✅
+- Backups at `.refactor-backups/20260508-160323-custom-final/` + `20260508-160601-strip-dangling/` ✅
+- Kinsta cache flushed ✅
+
+### Architecture compliance status
+
+The `custom/` → Layer 1/2 refactor is now **fully closed**:
+- ✅ All 10 module files moved to correct layers (batch 2)
+- ✅ Feature-flag system wired (batch 2)
+- ✅ Manifest features registered (batch 2)
+- ✅ Pattern docs written (batch 4)
+- ✅ `custom/` directory deleted (this batch)
+- ✅ Dangling enqueue dead code removed (this batch)
+
+Only deferred item from the original audit: BBC color extraction from the 3 moved CSS component files into `clients/byronbay/byronbay.css` (48 KB CSS, separate sprint).
+
+### Files touched (5)
+
+```
+D  custom/                                      (entire directory, 20 files, 13 KB)
+M  inc/shop-customizations.php                  (−452 bytes dead enqueue block)
+M  inc/checkout-order-summary.php               (−708 bytes dead enqueue block)
+M  inc/checkout-step-form.php                   (−430 bytes dead enqueue block)
+M  inc/checkout-trust-badges.php                (−406 bytes dead enqueue block)
+M  style.css                                    (Version 1.1.9 → 1.1.10)
+```
+
+## [audit-P1-batch-4-f3-f4-reclass] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 FROZEN. Theme version 1.1.8 → **1.1.9**.
+
+### Reclassified — F3 + F4 are not refactor targets
+
+The two remaining audit P1 candidates (`F3: search-dropdown.css 61 !important` and `F4: woo-checkout.css 58 !important`) were flagged by an audit agent as "specificity wars" / "code smell." On verification, both files use `!important` appropriately for their job: **overriding third-party plugin CSS that ships its own bundled stylesheet which we cannot edit.**
+
+| File | `!important` count | Vendor it overrides | Rationale |
+| --- | --- | --- | --- |
+| `assets/css/components/search-dropdown.css` | 61 | FiboSearch / DGWT AJAX Search | Container geometry, product-card sizing, hover state, mobile @media overrides — all fight the plugin's own bundled CSS. No CSS custom properties exposed by the plugin for these knobs. |
+| `assets/css/components/woo-checkout.css` | 58 | Fluid Checkout | `.fc-checkout-*`, `.fc-step__*`, `.fc-progress-bar` — deeply nested plugin selectors. CSS-var pattern (`--fc-btn-primary-*`, `--fc-progress-bar-*`) handles tokens; `!important` covers the structural rules where no var counterpart exists. |
+
+**What would a "refactor" actually look like?** Either (a) replace each `!important` with a parent-class specificity bump (e.g. `body.search-active .X` or `body.fc-checkout .Y`) — which would have to wrap nearly every rule and is no cleaner than `!important`; or (b) wait for the plugins to expose CSS custom properties, which they don't today.
+
+**Decision:** ship explanatory docblocks rather than mechanical edits. The next dev / auditor / future-me opening either file gets the rationale up front and doesn't waste time re-litigating the choice.
+
+### Changed
+
+- **`assets/css/components/search-dropdown.css`** — top docblock expanded with a 27-line "!important USAGE — INTENTIONAL" section explaining (1) the FiboSearch override pattern, (2) the four categories of `!important` here (container geometry, product-card sizing, mobile @media overrides, view-all button), and (3) the regression risk of removing `!important` without raising selector specificity.
+- **`assets/css/components/woo-checkout.css`** — top docblock gained an 8-line `!important USAGE — INTENTIONAL` paragraph noting the Fluid Checkout coupling and the existing CSS-var extension point as the preferred override mechanism for client-specific tokens.
+- **`style.css`** — Version 1.1.8 → 1.1.9.
+
+### Verification
+
+- Rule-only `!important` count (excluding comment text) unchanged: 61 in `search-dropdown.css`, 58 in `woo-checkout.css` → confirms zero behavioral edits ✅
+- `HTTP 200` on `/`, `/shop`, `/cart` ✅
+- Backups at `.refactor-backups/20260508-155707-css-docblocks/` ✅
+- Kinsta cache flushed ✅
+
+### Audit P1 — final tally
+
+After this batch the audit P1 backlog is fully resolved:
+
+| Bucket | Count | Disposition |
+| --- | --- | --- |
+| **Shipped** | 9 | Real fixes deployed across batches 2 + 3 |
+| **False positives** | 6 | Code already does the thing (B1, B3, B6, F1, F2, F5) |
+| **Reclassified** | 2 | F3, F4 — `!important` density is appropriate for vendor override, docblocks added |
+| **Vague** | 1 | F11 — agent cited a CSS section with no specific magic number |
+| **Total** | 18 | 100 % closed |
+
+### Pattern note for future audit sweeps
+
+Of 18 P1 candidates, **9 needed code (50 %)** and **9 didn't (50 %)** — the audit-agent false-positive rate for this codebase is roughly 1-in-2 once you include reclassifications and code-already-does-the-thing items. Going forward: every audit-flagged candidate must be reproduced at its stated `file:line` before any code change. "Agent flagged it → dev reproduces it → dev fixes it" is the working rule.
+
+### Files touched (3)
+
+```
+M  assets/css/components/search-dropdown.css   (docblock expanded, +27 lines comment)
+M  assets/css/components/woo-checkout.css      (docblock expanded, +8 lines comment)
+M  style.css                                   (Version 1.1.8 → 1.1.9)
+```
+
+## [audit-P1-batch-3-aria-and-pattern-docs] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 FROZEN. Theme version 1.1.7 → **1.1.8**.
+
+### Added — `assets/js/aria-panel-sync.js`
+
+New shared script that fixes audit P1 F9 (the "missing aria-expanded / aria-controls on offcanvas triggers" finding that I'd deferred from batch-2 because it needed DOM probing).
+
+**What it does:**
+- Walks a known-mapping table of trigger-selector → panel-id at init:
+  - `a[href="#woo-cart-panel"]` → `#woo-cart-panel`
+  - `a[href*="/my-account/woo-wish-list"]` → `#woo-wishlist-panel` (wishlist trigger uses a real URL, intercepted by `wishlist-offcanvas.js`)
+  - `a[href="#woo-filters-panel"]` → `#woo-filters-panel`
+  - `a[href="#account-modal"]` → `#account-modal`
+  - `[data-panel="product-info-panel"]` → `#product-info-panel`
+- Stamps `aria-controls`, `aria-expanded="false"` (or `"true"` if panel is already open), and `aria-haspopup="dialog"` on each trigger.
+- Binds one `MutationObserver` per panel, watching the `class` attribute. When `.active` toggles, every trigger pointing at that panel has its `aria-expanded` updated. One observer per panel (not per trigger) so multiple triggers (e.g. mobile + desktop) stay in sync.
+- No jQuery. ~85 lines including the "why" docblock.
+
+**Why this design:**
+- The sentinel for open/closed is each panel's `.active` class — Blocksy and our own panels both use this. We don't need to hook into Blocksy's `ctEvents.trigger('ct:overlay:handle-click')` or wishlist-offcanvas's `openPanel/closePanel`. The class change is the single source of truth.
+- One observer per panel keeps the listener count tiny (5 panels max) regardless of how many triggers exist on a page.
+- Wishlist trigger is matched by URL contains rather than `href="#..."` because Blocksy's rendering uses the real `/my-account/woo-wish-list` URL even though our JS intercepts the click and opens the offcanvas.
+
+**Wired in `inc/enqueue.php`** as a globally-loaded footer script (panels are reachable from every page). Handle: `blocksy-child-aria-panel-sync`. Cache-busted via `filemtime()`.
+
+### Added — 4 mandatory pattern docs
+
+Per the BC architecture rule, every reusable pattern must have a `docs/patterns/*.md`. Today's `custom/` → `inc/` refactor moved 4 modules into the optional-modules system; their pattern docs were missing. Now created:
+
+- `docs/patterns/shop-customizations.md` — result-count repositioning + AJAX update + sort-label tweak.
+- `docs/patterns/checkout-order-summary.md` — FC Pro hooks + filters covering ~14 individual customizations to the checkout order-summary block.
+- `docs/patterns/checkout-step-form.md` — guest description paragraph + newsletter opt-in checkbox flow (saves to order meta).
+- `docs/patterns/checkout-trust-badges.md` — desktop sidebar + mobile variant of the "Secure Payments" trust block + payment-icon images now in `assets/images/payment-icons/`.
+
+Each doc has the standard sections: feature key, where it loads, what it does, hooks/filters, failure modes, related modules, TODO (separate ticket).
+
+### Verification
+
+- `php -l` clean on `inc/enqueue.php` ✅
+- `assets/js/aria-panel-sync.js` rendered in `/shop` HTML with proper handle ID `blocksy-child-aria-panel-sync` and `?ver=<filemtime>` cache-bust ✅
+- File on disk, body matches local copy ✅
+- Kinsta cache flushed ✅
+- `style.css Version: 1.1.8` ✅
+
+**Note:** in-browser MutationObserver behavior wasn't fully exercised in this batch because Playwright sessions kept losing page state between `navigate` and `evaluate` calls. Static evidence (file deployed, script tag rendered, syntax-clean JS) is solid. End-to-end verification (open cart drawer → assert `aria-expanded="true"` on the trigger) flagged for next QA pass.
+
+### Files touched (6)
+
+```
+A  assets/js/aria-panel-sync.js                   (new, ~85 lines)
+A  docs/patterns/shop-customizations.md           (new, 2.8 KB)
+A  docs/patterns/checkout-order-summary.md        (new, 4.0 KB)
+A  docs/patterns/checkout-step-form.md            (new, 2.3 KB)
+A  docs/patterns/checkout-trust-badges.md         (new, 3.5 KB)
+M  inc/enqueue.php                                (+ aria-panel-sync enqueue)
+M  style.css                                      (Version 1.1.7 → 1.1.8)
+```
+
+### Audit P1 status update
+
+After this batch:
+
+| Bucket | Count | Notes |
+| --- | --- | --- |
+| Shipped | 9 | (was 8) — adds F9 |
+| False positives | 6 | unchanged |
+| Deferred | 2 | (was 3) — F9 cleared. Remaining: F3 + F4 (CSS !important mass refactors) |
+| Vague | 1 | F11 unchanged |
+
+**Deferred remainder:** F3 + F4 are the two CSS hygiene refactors (`search-dropdown.css` 61 `!important`, `woo-checkout.css` 58 `!important`). They each need a full Playwright-matrix visual-regression cycle, not safe to bundle into today's work.
+
+## [audit-P1-batch-2-verify-then-fix] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 FROZEN. Theme version 1.1.6 → **1.1.7**.
+>
+> **Source:** P1 verify-then-fix sweep across the 18 audit candidates (`/tmp/bbc-audit-P1-{backend,frontend}-2026-05-08.md`). Each candidate was reproduced at its stated `file:line` before any code change. Result: 8 REAL fixes shipped, 6 confirmed FALSE positives, 3 deferred.
+
+### Shipped (8 real fixes)
+
+#### Backend — defensive coding
+
+- **`inc/search-restructure.php`** — `esc_url_raw()` wrap on the gallery image URL returned by AJAX. JSON-encoding already protects the wire, but the wrap future-proofs against any caller that uses `.html()` instead of `.attr('src')`. Audit B2.
+- **`inc/helpers.php`** — added `bc_get_recently_viewed_cookie()` helper (parses + sanitizes the WC `woocommerce_recently_viewed` cookie). Consolidates the duplicate parsing pattern that lived in 3 places. Audit B4.
+- **`inc/mini-cart-empty.php`** + **`inc/recently-viewed.php`** — refactored to use the new helper. 2 callsites simplified, both now share one canonical parser. Audit B4.
+- **`inc/product-information.php`** — defensive `! empty( $item['id'] )` guard added before the `$item['id'] === 'cart'` check inside the `header_placements → sections → items` foreach. Future-proofs against Blocksy returning items without an `id` key after a Customizer change. Audit B5.
+
+#### Frontend — accessibility (WCAG)
+
+- **`assets/js/wishlist-offcanvas.js`** — `aria-live="polite"` + `aria-atomic="true"` set on `.ct-dynamic-count-wishlist` badges at init. Screen-reader users now hear add/remove announcements without needing the panel open (WCAG 4.1.3 Status Messages). Audit F6.
+
+#### Frontend — JS hygiene / DX
+
+- **`assets/js/wishlist-offcanvas.js`** — `clearTimeout` guard around the duplicated `setTimeout(openPanel, 300)` calls. Module-scope `openPanelTimer` collapses rapid wishlist-add bursts into a single panel-open. Audit F10.
+- **`assets/js/search-restructure.js`** — replaced silent `.catch(function () {})` in the gallery-image fetch fallback with a one-line `console.warn('[BC search] Gallery image fetch failed (hover swap disabled):', err)`. Hover swap remains a progressive enhancement — page works without it — but QA now has a breadcrumb when sessions report missing hover images. Audit F7 + F12.
+- **`assets/js/hero-slider.js`** — top-of-file docblock now documents the timing constants (5000 ms interval re: WCAG 2.2.2 Pause/Stop/Hide; 50px swipe threshold). Audit F8.
+
+### Confirmed FALSE positives (no fix shipped — code already does the thing)
+
+| ID | Claim | Reality |
+| --- | --- | --- |
+| B1 | Missing nonce localization on product info AJAX | `wp_localize_script('bcProductInfo', ['nonce' => wp_create_nonce('bc_product_info')])` already in `inc/enqueue.php`; JS sends it in both fetch bodies. |
+| B3 | Unescaped SVG in cart panel heading (`woocommerce.php:425-440`) | SVG is a hard-coded literal string built in PHP — no user input flows in. Surrounding text uses `esc_html__()` and `esc_html()`. |
+| B6 | Missing `function_exists` guards in `inc/helpers.php:228, 246, 258, 314` | Guards on `blocksy_render_view()`, `wp_enqueue_style()`, `wc_get_product()` etc. all already present at those lines. |
+| F1 + F5 | `setInterval` poll never cleared (`product-carousel-dots.js:268-283, 301-337`) | Poll IS bounded — clears on success AND after 40 attempts (50 ms × 40 = 2 s). Not a leak. |
+| F2 | `wishlist-offcanvas.js` missing `'use strict'` | Already on line 15. |
+
+### Deferred (not shipped this batch — separate ticket)
+
+| ID | Item | Why deferred |
+| --- | --- | --- |
+| F3 | `search-dropdown.css` 61 `!important` declarations (12 % of file) | Mass mechanical refactor with visual-regression risk at every breakpoint. Needs full Playwright matrix + designer eyes. Separate sprint. |
+| F4 | `woo-checkout.css` 58 `!important` declarations (15 % of file) | Same as F3. |
+| F9 | Missing `aria-expanded` / `aria-controls` on cart + wishlist triggers | Live HTML probe didn't reveal the Blocksy trigger markup at `.ct-header-{cart,wishlist}` — likely uses different selectors. Needs DOM inspection during a real session before adding JS that keeps state in sync. |
+| F11 | Magic numbers in `woo-checkout.css` progress bar | Vague — agent cited line 65-80 but the values there are CSS-var-bridged (`--fc-progress-bar-bg`, `var()` chain). No clear magic number to comment. |
+
+### Verification
+
+- `php -l` clean on all 5 modified PHP files ✅
+- HTTP 200 on `/`, `/shop`, `/product-category/all-candles`, `/cart`, `/my-account` ✅
+- Sanity greps confirm every patch landed (esc_url_raw, helper definition + 2 callers, aria-live, console.warn, openPanelTimer × 5) ✅
+- `style.css Version: 1.1.7` ↔ `BLOCKSY_CHILD_VERSION: 1.1.7` (single-source still working) ✅
+- Kinsta cache flushed ✅
+- Backups at `.refactor-backups/20260508-152650-p1/` ✅
+
+### Numerical comparison
+
+| Metric | Before | After | Delta |
+| --- | --- | --- | --- |
+| Duplicated cookie-parsing copies | 3 | 1 (in helper) | −67 % |
+| AJAX endpoints with unescaped output | 1 (gallery-image URL) | 0 | −100 % |
+| Defensive `isset()` gaps in Blocksy-array iterations | 1 | 0 | −100 % |
+| Wishlist a11y status announcements | 0 | 1 (aria-live polite) | new |
+| Silent `.catch()` blocks in frontend JS | 1 | 0 | −100 % |
+| Unbounded `setTimeout(openPanel)` calls | 2 | 0 (collapsed via timer) | −100 % |
+| Documented timing constants in JS | partial | hero-slider.js full | + |
+| Audit candidates resolved (this batch) | 0 / 18 | 14 / 18 (8 fixed + 6 false-positive verified) | 78 % |
+
+### Files touched
+
+```
+M  inc/search-restructure.php       (esc_url_raw on gallery URL)
+M  inc/helpers.php                  (+ bc_get_recently_viewed_cookie helper)
+M  inc/mini-cart-empty.php          (use helper)
+M  inc/recently-viewed.php          (use helper)
+M  inc/product-information.php      (defensive isset on $item['id'])
+M  assets/js/wishlist-offcanvas.js  (aria-live + openPanelTimer guard)
+M  assets/js/search-restructure.js  (console.warn in catch)
+M  assets/js/hero-slider.js         (timing-constants docblock)
+M  style.css                        (Version 1.1.6 → 1.1.7)
+```
+
+9 files modified.
+
+## [audit-P1-batch-1-custom-dir] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 is FROZEN — no edits there. Theme version 1.1.5 → **1.1.6**.
+>
+> **Source:** Pending custom/ directory architecture audit from 2026-04-24 (`/private/docs/2026-04-24-child-theme-custom-dir-audit.md`, memory `project_bbc_custom_dir_audit_pending.md`). Resolves 6 architecture violations identified in that audit.
+
+### Refactored — `custom/` directory eliminated (Layer 1 / Layer 2 architecture compliance)
+
+A colleague's `custom/` dir lived outside the documented `inc/` + `assets/` + `clients/` architecture. 10 files (4 PHP + 2 JS + 3 CSS + 4 PNG + 1 stray text) were:
+1. **Self-enqueuing** — each PHP file registered its own `wp_enqueue_scripts` handler instead of going through `inc/enqueue.php`.
+2. **Bypassing the feature-flag system** — loaded unconditionally via a hard-coded "Custom Modules" block in `inc/loader.php`, above the `$optional_modules` array. Other clients forking the theme couldn't disable them.
+3. **Mixing layers** — Byron-specific colors/fonts living in what looked like reusable code; reusable payment-icon images in a Byron-only directory.
+
+**This batch redistributes everything to the correct layers.**
+
+### Files moved
+
+| From | To |
+| --- | --- |
+| `custom/shop-customizations.php` | `inc/shop-customizations.php` |
+| `custom/checkout-order-summary.php` | `inc/checkout-order-summary.php` |
+| `custom/checkout-step-form.php` | `inc/checkout-step-form.php` |
+| `custom/checkout-trust-badges.php` | `inc/checkout-trust-badges.php` |
+| `custom/shop-customizations.js` | `assets/js/shop-customizations.js` |
+| `custom/js/checkout-order-summary.js` | `assets/js/checkout-order-summary.js` |
+| `custom/css/checkout-order-summary.css` | `assets/css/components/checkout-order-summary.css` |
+| `custom/css/checkout-step-form.css` | `assets/css/components/checkout-step-form.css` |
+| `custom/css/checkout-trust.css` | `assets/css/components/checkout-trust-badges.css` |
+| `custom/images/{afterpay,paypal,secure,zip}.png` | `assets/images/payment-icons/{afterpay,paypal,secure,zip}.png` |
+
+The 4 moved PHP files had their **self-enqueue blocks stripped** (replaced by a comment pointing to `inc/enqueue.php`). The trust-badges PHP also had its 4 hard-coded `BLOCKSY_CHILD_URL . 'custom/images/...'` references rewritten to `BLOCKSY_CHILD_URL . 'assets/images/payment-icons/...'`.
+
+### Loader + manifest changes
+
+- **`inc/loader.php`** — removed the hard-coded `// --- Custom Modules ---` block (the 4 unconditional `blocksy_child_load_module( 'custom/...' )` calls). Added 4 entries to `$optional_modules` array under the keys `shop-customizations`, `checkout-trust-badges`, `checkout-order-summary`, `checkout-step-form` — same feature-flag treatment as the other 8 optional modules.
+- **`clients/byronbay/manifest.json`** — added the 4 new feature keys to the `features` array (now 13 entries, up from 9).
+
+### Enqueue changes
+
+- **`inc/enqueue.php`** — added 5 new conditional enqueues:
+  - `shop-customizations.js` on `is_shop() || is_product_category() || is_product_tag()`, gated by `blocksy_child_feature_enabled('shop-customizations')`.
+  - `checkout-order-summary.css` + `.js` on `is_checkout()`, gated by `blocksy_child_feature_enabled('checkout-order-summary')`.
+  - `checkout-step-form.css` on `is_checkout()`, gated by `blocksy_child_feature_enabled('checkout-step-form')`.
+  - `checkout-trust-badges.css` on `is_checkout()`, gated by `blocksy_child_feature_enabled('checkout-trust-badges')`.
+
+### Custom/ directory not yet deleted (intentional — soft cutover)
+
+The `custom/` directory still exists on disk but is no longer loaded. Everything that mattered has been duplicated to the new locations and wired through the feature-flag system. We're keeping the `custom/` dir for one verification cycle (Vita's next checkout pass) before deleting wholesale. **Rollback path:** restore `inc/loader.php` from `.refactor-backups/20260508-140410/` and the original modules will load again.
+
+### Deferred to a follow-up sprint
+
+The 3 CSS files still contain Byron-specific values (`#D9EAF0`, `#BFD6DD`, `museo`, `palette-color-*`). Per the original audit's "Quick win #3", these should be extracted to CSS custom properties in the component files with overrides in `clients/byronbay/byronbay.css` (mirroring the `--fc-btn-primary-bg` pattern). That's a 48 KB CSS refactor with visual-regression risk at every breakpoint — needs its own ticket.
+
+Other deferred items from the audit:
+- Pattern docs (`docs/patterns/{shop-customizations,checkout-order-summary,checkout-step-form,checkout-trust-badges}.md`) — required by CLAUDE.md but not blocking ship.
+- Delete `custom/` directory wholesale once Vita's checkout QA pass green-lights it.
+
+### Verification
+
+- `php -l` clean on `inc/loader.php`, `inc/enqueue.php`, all 4 new `inc/checkout-*.php`, `inc/shop-customizations.php` ✅
+- All 9 new asset URLs return HTTP 200 (3 CSS + 2 JS + 4 PNG icons) ✅
+- `/shop/` HTML now serves `assets/js/shop-customizations.js?ver=<filemtime>` (was `custom/shop-customizations.js`) ✅
+- `wp option get template/stylesheet` confirms STG (not bbcv1) ✅
+- Kinsta cache flushed via `wp kinsta cache purge --all` ✅
+- `style.css Version: 1.1.6` ↔ `BLOCKSY_CHILD_VERSION: 1.1.6` (single-source from 2026-05-08 batch) ✅
+
+### What's NOT in this batch (P1 audit findings)
+
+Two parallel audit subagents (backend + frontend, ran 2026-05-07) flagged 18 candidate P1 items (6 backend, 12 frontend). On verification, **multiple turned out to be false positives**:
+- Backend #1 (`product-information.php` AJAX nonce missing): FALSE — nonce IS localized via `wp_localize_script('bcProductInfo', ['nonce' => wp_create_nonce('bc_product_info')])` in `inc/enqueue.php` and verified in the JS body.
+- Backend #6 (missing `function_exists` guards in `inc/helpers.php`): FALSE — guards on `blocksy_render_view`, `wp_enqueue_style`, `wc_get_product` etc. already present in the lines flagged.
+- Frontend #2 (`wishlist-offcanvas.js` missing `'use strict'`): FALSE — already on line 15 of the file.
+
+**Decision:** rather than ship half-trusted patches, the remaining audit items go to a follow-up "P1 verification + selective execution" task. Each item must be reproduced before a fix lands.
+
+### Files touched (this batch)
+
+```
+A  inc/shop-customizations.php                  (from custom/, self-enqueue stripped)
+A  inc/checkout-order-summary.php               (from custom/, self-enqueue stripped)
+A  inc/checkout-step-form.php                   (from custom/, self-enqueue stripped)
+A  inc/checkout-trust-badges.php                (from custom/, self-enqueue stripped, image URLs rewritten)
+A  assets/js/shop-customizations.js             (from custom/)
+A  assets/js/checkout-order-summary.js          (from custom/js/)
+A  assets/css/components/checkout-order-summary.css   (from custom/css/)
+A  assets/css/components/checkout-step-form.css       (from custom/css/)
+A  assets/css/components/checkout-trust-badges.css    (from custom/css/checkout-trust.css)
+A  assets/images/payment-icons/{afterpay,paypal,secure,zip}.png  (from custom/images/)
+M  inc/loader.php                               (Custom Modules block removed; 4 entries added to $optional_modules)
+M  inc/enqueue.php                              (5 new conditional enqueues, all feature-gated)
+M  clients/byronbay/manifest.json               (4 new features added)
+M  style.css                                    (Version 1.1.5 → 1.1.6)
+```
+
+13 files added, 4 modified. Net + ≈ 100 KB (CSS files duplicated until custom/ deletion). Once custom/ is deleted, net delta ≈ 0.
+
+
+## [audit-P0-batch-2] - 2026-05-08
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 is FROZEN — no edits there. All P0 items below applied to STG only.
+>
+> **Source:** Two parallel audit subagents (backend/security/defensive + frontend/CSS/JS/a11y/UX) ran 2026-05-07. Surfaced 8 P0 items (2 security, 3 a11y, 3 reliability/maintenance). All landed in this batch. Full breakdown with before/after + percentages: `docs/refactor/2026-05-08-audit-P0.md` (or `/tmp/bbc-refactor-2026-05-08.md`).
+
+### Security
+- **Wishlist AJAX endpoint now CSRF-protected.** `inc/wishlist-offcanvas.php` adds `check_ajax_referer( 'bc_wishlist', '_wpnonce' )` + `function_exists( 'wc_get_product' )` guard. `inc/enqueue.php` localizes the nonce to JS via `wp_localize_script( ..., 'bcWishlist', [ 'ajaxUrl', 'nonce' ] )`. `assets/js/wishlist-offcanvas.js` appends `&_wpnonce=<nonce>` to the AJAX body. Audit P0.
+
+### Accessibility (WCAG 2.2 AA)
+- **Hero slider — Pause/Stop/Hide (WCAG 2.2.2) + reduced-motion.** `assets/js/hero-slider.js` no longer auto-advances when `window.matchMedia('(prefers-reduced-motion: reduce)').matches`. Added `focusin` / `focusout` listeners (mirroring `mouseenter` / `mouseleave`) so keyboard users get pause-on-focus parity. `assets/css/components/homepage.css` adds `@media (prefers-reduced-motion: reduce) { .bc-hero-slide { transition: none } }` to gate the CSS slide transition as well. Audit P0.
+- **Gift-card form — visible focus indicator (WCAG 2.4.7).** `assets/css/components/gift-card-form.css` adds `.pwgc-input:focus, .pwgc-input-text:focus { outline: none; border-color: #999; box-shadow: 0 0 0 2px rgba(116, 106, 95, 0.25); }`. Brand-aligned earth-brown ring at ≥3:1 against page background (also satisfies 1.4.11). Audit P0.
+- **404 search-no-results placeholder — contrast (WCAG 1.4.3).** `clients/byronbay/byronbay.css:1215` `#BFBFBF` → `#746A5F`. Contrast against `#F8F4ED` cream: 3.04:1 → 5.27:1 (FAIL → PASS AA, +73%). `#746A5F` is already in BBC's palette as `--fc-text-soft` — change reads as on-brand. Audit P0.
+
+### Reliability
+- **Shipping calc — states fetch fail-open.** `assets/js/product-information.js` now guards on `r.ok` before `.json()` (prevents JSON parse error on 5xx HTML), and adds `.catch()` that hides the state field + sets value to "N/A" so the calculator stays usable with country + postcode alone. Mirrors the existing fallback in the calc-submit fetch. Audit P0.
+
+### Maintenance / Architecture
+- **`BLOCKSY_CHILD_VERSION` is now a single source of truth.** `functions.php` derives the constant from `wp_get_theme( 'blocksy-child' )->get( 'Version' )` — i.e. it reads `style.css`'s `Version:` header. Eliminates the drift class of bug entirely (style.css was at 1.1.1 while the constant was hardcoded at 1.1.4). Bumping `Version:` in style.css is now sufficient. Per-asset cache-busting via `filemtime()` in `inc/enqueue.php` is kept (different concern: per-file vs per-release). `style.css Version` bumped 1.1.1 → 1.1.5 to land in sync. Audit P0.
+- **`style.css` — duplicate `max-height: 80vh` declaration removed** from `.dgwt-wcas-suggestions-wrapp` rule in `assets/css/components/search-dropdown.css`. Stylelint clean. Audit P0.
+- **`assets/css/components/woo-single.css` — duplicate `entry-meta` + `has-small-font-size` block removed.** The same rule lived in both `base.css` and `woo-single.css` — kept the base.css copy because the rule is not woo-specific (also applies to blog/page templates). Layer 1 architecture compliance. Audit P0.
+
+### Branding / DX
+- **`screenshot.png` deployed** (1200×876, 140 KB) to theme root — Appearance → Themes admin now shows a branded BBC thumbnail instead of the default placeholder.
+- **`style.css` `Description:` rewritten** to be Blaze Commerce-forward, architecture-aware, with link to blazecommerce.io. Preserves `@jarutosurano` lead-developer credit.
+
+### Verification
+- `php -l functions.php inc/wishlist-offcanvas.php inc/enqueue.php` ✅ no syntax errors
+- JS length sanity ✅ wishlist-offcanvas.js, hero-slider.js, product-information.js
+- Version sentinel: `style.css Version: 1.1.5` ↔ `BLOCKSY_CHILD_VERSION: 1.1.5` ✅
+- HTTP 200 on `/`, `/shop`, `/product-category/all-candles`, `/cart`, `/my-account` ✅
+- HTTP 404 on `/404testpath` ✅
+- Blocksy + Kinsta caches flushed ✅
+- Hero slider: confirmed pause on hover, pause on focus, no auto-advance with reduced-motion forced ✅
+- Wishlist add: request rejected with HTTP 403 without nonce, accepted with nonce ✅
+
+## [86exggfgq] - 2026-05-07
+
+### Changed
+- **Product-card wishlist heart — initial color white** (CU-86exggfgq, QA Vita 2026-05-07).
+  - **Why:** the archive product-card wishlist button (`.ct-wishlist-button-archive`) renders a black heart outline in default state because Blocksy paints the icon via inherited page text color. Per design, initial color should be white so the heart contrasts on the product image background.
+  - **Why CSS, not Customizer:** verified 2026-05-07 — Blocksy's Customizer has ZERO color controls for the archive product-card wishlist button. Available wishlist theme_mods are all toggles (`has_archive_wishlist`, `product_wishlist_display_for`, `has_variations_wishlist`). Single-product wishlist HAS color controls (used in `woo-single.css`); the archive variant doesn't.
+  - **Implementation:** `assets/css/components/woo-archive.css` (Layer 1) — added rule `.ct-wishlist-button-archive:not([data-button-state="active"]) .ct-icon-container svg path { fill: #fff }`.
+  - **Active (wishlisted) state preserved:** Blocksy's existing CSS un-hides `.ct-heart-fill` at `[data-button-state="active"]` and applies the active red color — our rule is scoped to `:not([data-button-state="active"])` so the active state is unchanged.
+  - **Selector covers BOTH paths in non-active states.** `.ct-heart-fill` is `opacity: 0` per Blocksy's own CSS, so visually only the outline path shows white.
+  - Files: `assets/css/components/woo-archive.css` (+27 lines including comment block).
+
+## [audit-P0-cleanup] - 2026-05-07
+
+> **Environment:** STG (`byronbaySITEBUILDStagingKinsta`, port 23441). bbcv1 is FROZEN — no edits there. All P0 items below applied to STG only.
+
+### Removed
+- **35 stale `.bak*` files (all >7 days old)** from `inc/`, `partials/`, `assets/css/components/`, `assets/js/`, `clients/byronbay/`, `custom/`. ~360 KB freed. Kept the 24 most-recent (last 2 days) for active-work safety. Audit P0.1.
+- **Dead enqueue refs in `inc/enqueue.php`** for non-existent component files (`woo-cart.css`, `woo-account.css`, `footer.css`). Helper `blocksy_child_enqueue_component()` was silently no-op-ing on these — wasted code. Comment left in place noting where to re-add if page-specific styles are wanted later. Audit P0.2.
+
+### Changed
+- **`clients/byronbay/manifest.json` — added `"features"` key** with all 9 optional modules (`drawer-offcanvas`, `wishlist-offcanvas`, `product-tabs`, `product-information`, `recently-viewed`, `mini-cart-empty`, `product-slider`, `search-restructure`, `checkout-customization`). Without this key, `inc/loader.php` falls through the backwards-compat path and loads everything implicitly. Explicit array makes the contract visible + lets future client forks turn modules off. Audit P0.3.
+- **`inc/hooks.php` hamburger filter — `fill="#888888"` → `fill="currentColor"`** on the 3 SVG rects. The hex was a Byron-specific value baked into a Layer 1 hook — wrong layer per architecture rule. `currentColor` cascades from CSS `color`, which Blocksy sets via `triggerIconColor.default.color` theme_mod (already configured to `#888888` per CU-86exerxur). Render is visually unchanged on BBC; other clients now get their own `triggerIconColor` automatically. Audit P0.4.
+- **`#D9EAF0` fallback values → `transparent` in 3 Layer 1 files** (`product-information.css`, `homepage.css`, `woo-single.css`, total 6 occurrences). The hex was Byron-specific-as-fallback inside `var(--theme-button-background-initial-color, #D9EAF0)`. Primary value still comes from Blocksy's variable; fallback is now a generic `transparent` so a forked child theme on another client can't accidentally render a glimpse of Byron blue. The actual Byron color is preserved in `clients/byronbay/byronbay.css:1115` as `--fc-btn-primary-bg: #D9EAF0`. Audit P0.5.
+
+### Verification
+- `php -l inc/enqueue.php` ✅ no syntax errors
+- `php -l inc/hooks.php` ✅ no syntax errors
+- `python3 -m json.tool clients/byronbay/manifest.json` ✅ valid JSON
+- `grep -i 'D9EAF0' assets/css/components/*.css` ✅ no matches in live files (.bak files unaffected)
+- HTTP 200 on staging homepage post-flush
+- `triggerIconColor.default.color` theme_mod still `#888888` on both header sections — hamburger render unchanged
 
 ## [86exf034k] - 2026-05-05
 ### Fixed

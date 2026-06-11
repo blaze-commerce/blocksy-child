@@ -1,12 +1,14 @@
 /*
  Theme Name:   Blocksy Child
  Theme URI:    https://blazecommerce.io/
- Description:  Reusable Blocksy child theme for Blaze Commerce projects. Powered by Claude, crafted by @jarutosurano.
+ Description:  Production-grade Blocksy child theme by <a href="https://blazecommerce.io">Blaze Commerce</a> — the WooCommerce performance agency. Engineered around Core Web Vitals, accessibility, and conversion-rate instrumentation. Feature-flagged modules. Verified ship-readiness on every release.
  Author:       Blaze Commerce
  Author URI:   https://blazecommerce.io/
  Template:     blocksy
- Version:      1.0.1
+ Version:      1.1.46
  Text Domain:  blocksy-child
  License:      GNU General Public License v2 or later
  License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 */
+
+/* No CSS rules here — all styles in assets/css/ for modularity */
