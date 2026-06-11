@@ -18,3 +18,11 @@ node_modules/
 project-config.json
 .env
 .env.*
+
+# Per-env local state — never part of the theme source
+.claude/
+.clickup-session-context.json
+
+# Editor/manual backup copies — junk, must never be committed
+*.bak
+*.bak-*
