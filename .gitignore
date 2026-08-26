@@ -13,3 +13,8 @@ Thumbs.db
 
 # Node (if build tools added later)
 node_modules/
+.credentials
+.ssh-credentials
+.env*
+secrets/
+.clickup-session-context.json
